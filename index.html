@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Origate — Конструктор рабочих отчётов</title>
+  <style>
+    :root{--bg:#0c0d10;--panel:#15171b;--panel2:#1a1c21;--field:#101216;--stroke:#2a2d35;--muted:#90959f;--text:#f0f0ef;--accent:#3349a7;--accent-dark:#233373;--red:#ff7474;--green:#79d6ad;--white:#fff;--shadow:0 20px 70px rgba(0,0,0,.27)}
+    *{box-sizing:border-box}
+    body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .appbar{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,4vw,60px);border-bottom:1px solid var(--stroke);background:#111216}
+    .brand{display:flex;align-items:center;gap:13px}
+    .brand-mark{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#0b0b0b;display:grid;place-items:center;font-weight:950;font-size:24px;letter-spacing:-3px;padding-right:3px}
+    .brand-name{font-size:17px;letter-spacing:-.5px;font-weight:750}
+    .brand-name span{color:var(--muted);font-weight:450}
+    .appbar-info{color:var(--muted);display:flex;align-items:center;gap:12px;font-size:12px}
+    .dot{width:7px;height:7px;border-radius:100%;background:var(--green);display:inline-block}
+    .container{max-width:1580px;padding:44px clamp(18px,4vw,60px) 56px;margin:auto}
+    .intro{margin:0 0 29px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+    .eyebrow{color:var(--accent);text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:2px;margin-bottom:8px}
+    h1{font-size:clamp(28px,3.2vw,41px);line-height:1.1;letter-spacing:-1.7px;margin:0 0 9px;font-weight:750}
+    .intro p{margin:0;color:var(--muted);max-width:610px}
+    .intro-actions{display:flex;gap:9px;flex-wrap:wrap}
+    .btn{border:1px solid var(--stroke);background:var(--panel);color:var(--text);border-radius:11px;padding:11px 14px;font-size:12.5px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s,transform .15s;white-space:nowrap}
+    .btn:hover{background:#24262c;border-color:#44464d}
+    .btn:active{transform:translateY(1px)}
+    .btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .btn-primary{background:var(--accent);border-color:var(--accent);color:#111}
+    .btn-primary:hover{background:#5265bd;border-color:#5265bd}
+    .btn-small{padding:8px 11px;font-size:12px}
+    .btn-icon{padding:8px;border:0;background:transparent;color:var(--muted);border-radius:8px;width:34px;height:34px}
+    .btn-icon:hover{background:#2b2022;color:var(--red)}
+    .grid-layout{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(370px,.94fr);gap:24px;align-items:start}
+    .editor{display:flex;flex-direction:column;gap:18px;min-width:0}
+    .panel,.preview-card{background:var(--panel);border:1px solid var(--stroke);border-radius:17px;overflow:hidden}
+    .panel{padding:24px}
+    .panel-top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+    .step{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#282a2c;color:var(--accent);font-size:12px;font-weight:800}
+    .panel-top h2{font-size:16px;line-height:1.25;letter-spacing:-.3px;margin:0}
+    .panel-top p{margin:3px 0 0;color:var(--muted);font-size:12px}
+    .panel-top .grow{flex:1}
+    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .field{min-width:0}
+    .field.full{grid-column:1/-1}
+    .field label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#d2d3d6;font-size:12px;font-weight:650;margin:0 0 8px}
+    .field label .hint{font-weight:400;color:#81858f;font-size:11px}
+    .input,.textarea,.select{width:100%;border:1px solid #30333a;border-radius:10px;background:var(--field);color:var(--text);outline:none;padding:11px 12px;transition:border-color .15s,box-shadow .15s}
+    .input.auto-width{width:auto;max-width:100%}
+    .input,.select{height:43px}
+    .input:focus,.textarea:focus,.select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(51,73,167,.22)}
+    .textarea{min-height:86px;resize:vertical;overflow-y:hidden;line-height:1.55}
+    .textarea.long{min-height:120px}
+    .input::placeholder,.textarea::placeholder{color:#666b74}
+    input[type=date]{color-scheme:dark}
+    .toggle-row{margin-top:15px;padding:14px;background:#1c1e22;border:1px solid var(--stroke);border-radius:11px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .toggle-row strong{display:block;font-size:12px}
+    .toggle-row small{color:var(--muted);display:block;font-size:11px;margin-top:2px}
+    .switch{position:relative;width:45px;height:26px;flex-shrink:0}
+    .switch input{opacity:0;width:100%;height:100%;position:absolute;inset:0;cursor:pointer;z-index:1;margin:0}
+    .switch .track{position:absolute;inset:0;border-radius:20px;background:#42464e;transition:.18s}
+    .switch .track:before{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;background:white;border-radius:50%;transition:.18s}
+    .switch input:checked+.track{background:var(--accent)}
+    .switch input:checked+.track:before{transform:translateX(19px);background:#111}
+    .switch input:focus-visible+.track{outline:2px solid white;outline-offset:3px}
+    .task-card{border:1px solid #32353c;border-radius:13px;background:#1a1c21;margin-bottom:13px;padding:18px}
+    .task-head{display:flex;align-items:center;gap:9px;margin-bottom:15px}
+    .task-number{background:#2c2e34;color:#d6d7d9;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:750}
+    .task-head strong{font-size:12px;color:#aeb1b8;flex:1}
+    .task-card .field-grid{gap:13px}
+    .task-card .textarea{min-height:80px}
+    .task-card .textarea.short{min-height:70px}
+    .task-divider{margin:17px 0;border:0;border-top:1px solid #30333a}
+    .task-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px}
+    .subtle{font-size:11px;color:var(--muted)}
+    .scale-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 9px}
+    .scale-head strong{font-size:13px}
+    .scale-value{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+    .scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-bottom:13px}
+    .scale button{min-width:0;border:1px solid #383b43;background:#25272d;color:#8e939c;border-radius:7px;height:37px;font-size:12px;font-weight:750;transition:.1s}
+    .scale button:hover{border-color:var(--accent);color:#fff}
+    .scale button.active{background:var(--accent);border-color:var(--accent);color:#111}
+    .scale-labels{display:flex;justify-content:space-between;color:#717680;font-size:10px;margin-top:-7px;margin-bottom:17px}
+    .mood-item+.mood-item{border-top:1px solid var(--stroke);padding-top:22px;margin-top:22px}
+    .preview-wrap{position:sticky;top:22px;min-width:0}
+    .preview-card{box-shadow:var(--shadow)}
+    .preview-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 21px;border-bottom:1px solid var(--stroke)}
+    .preview-header strong{font-size:15px}
+    .status-pill{font-size:11px;color:var(--muted);padding:5px 9px;border:1px solid var(--stroke);border-radius:30px;display:flex;align-items:center;gap:7px}
+    .status-pill .dot{background:#a9adb5}
+    .status-pill.ready{color:var(--green);border-color:#315845}
+    .status-pill.ready .dot{background:var(--green)}
+    .preview-content{padding:22px;background:radial-gradient(circle at 90% 0%,rgba(51,73,167,.12),transparent 50%),#16181c;max-height:calc(100vh - 315px);min-height:410px;overflow:auto}
+    .report-sheet{background:#fff;color:#282a2e;padding:clamp(21px,3vw,32px);border-radius:9px;font-size:13px;line-height:1.58;min-height:300px;overflow-wrap:anywhere}
+    .report-sheet h1{font-size:20px;line-height:1.25;letter-spacing:-.5px;color:#111;margin:0 0 7px}
+    .report-sheet .report-meta{color:#74787f;font-size:12px;border-bottom:1px solid #e8e8ea;padding-bottom:16px;margin-bottom:22px}
+    .report-sheet h2{font-size:13px;line-height:1.45;letter-spacing:0;margin:21px 0 10px;font-weight:800;color:#17191b}
+    .report-sheet p{margin:4px 0 8px}
+    .report-sheet .task-preview{padding:0 0 7px 11px;border-left:2px solid #e6e6e8;margin:0 0 13px}
+    .report-sheet .task-preview strong{font-weight:750}
+    .report-sheet .report-status{display:inline-block;color:#52575e;background:#f2f2f4;border-radius:4px;padding:1px 6px;font-size:11px}
+    .report-sheet .empty{color:#a0a4aa;font-style:italic}
+    .report-sheet .report-bottom{margin-top:23px;padding-top:5px}
+    .copy-actions{padding:18px 20px 20px;border-top:1px solid var(--stroke)}
+    .copy-actions .field{margin-bottom:12px}
+    .copy-actions .select{font-size:12px}
+    .copy-actions .btn-primary{width:100%;height:48px;font-size:14px}
+    .mode-help{margin:11px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+    .tips{margin:15px 2px 0;padding:0 3px;color:var(--muted);font-size:12px;line-height:1.7}
+    .tips strong{color:#d8d8d8;font-weight:650}
+    .toast{position:fixed;right:24px;bottom:24px;background:#2b3024;border:1px solid #52643b;color:#f3ffd8;padding:12px 16px;border-radius:11px;box-shadow:var(--shadow);font-size:13px;z-index:15;max-width:min(420px,calc(100vw - 30px));opacity:0;pointer-events:none;transform:translateY(10px);transition:all .2s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .toast.error{background:#392425;border-color:#734445;color:#ffe7e8}
+    .hidden{display:none!important}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    @media(max-width:1050px){.grid-layout{grid-template-columns:minmax(0,1fr)}.preview-wrap{position:static}.preview-content{max-height:none;min-height:340px}.container{padding-top:31px}.appbar{height:66px}}
+    @media(max-width:640px){.appbar{padding:0 17px}.container{padding:26px 13px 35px}.intro{display:block;margin-bottom:23px}.intro-actions{margin-top:17px}.panel{padding:17px}.field-grid{grid-template-columns:minmax(0,1fr)}.field.full{grid-column:auto}.task-card{padding:14px}.task-head{gap:5px}.scale{gap:3px}.scale button{font-size:11px;height:34px}.preview-content{padding:13px}.report-sheet{padding:21px}.preview-header{padding:15px}}
+    @media print{body{background:white;color:black}.appbar,.intro,.editor,.copy-actions,.preview-header,.tips{display:none!important}.container,.grid-layout{padding:0;display:block}.preview-card{border:0;box-shadow:none}.preview-content{padding:0;background:white;max-height:none;overflow:visible}.report-sheet{padding:0;min-height:0}}
+  </style>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">/</div><div class="brand-name">origate<span> / reports</span></div></div>
+  <div class="appbar-info"><span class="dot"></span><span id="saveState">Сохранено локально</span></div>
+</header>
+<main class="container">
+  <section class="intro">
+    <div><div class="eyebrow">Рабочее пространство / отчётность</div><h1>Отчёт без лишней рутины.</h1><p>Заполните результаты и выводы, оцените день — получите готовый отчёт для Битрикс24.</p></div>
+    <div class="intro-actions">
+      <button class="btn" id="backupBtn" title="Скачать все локальные черновики в JSON" type="button">⇩ Архив черновиков</button>
+      <button class="btn" id="restoreBtn" title="Загрузить ранее сохранённый архив JSON" type="button">⇧ Восстановить</button>
+      <input type="file" id="restoreFile" class="hidden" accept=".json,application/json">
+      <button class="btn" id="resetBtn" type="button">Очистить день</button>
+    </div>
+  </section>
+  <div class="grid-layout">
+    <div class="editor">
+      <section class="panel">
+        <div class="panel-top"><div class="step">01</div><div><h2>Параметры отчёта</h2><p>Дата и тип отчётности</p></div></div>
+        <div class="field-grid">
+          <div class="field"><label for="reportDate">Дата рабочего дня</label><input id="reportDate" class="input" type="date" aria-label="Дата рабочего дня"></div>
+          <div class="field"><label for="reportTitle">Тема отчёта <span class="hint">необязательно</span></label><input id="reportTitle" class="input auto-width" type="text" placeholder="Например, Исследование рынка" data-model="title"></div>
+        </div>
+        <div class="toggle-row"><div><strong>Еженедельный блок</strong><small>Автоматически включается по пятницам. Можно изменить вручную.</small></div><label class="switch" title="Добавить пятничный блок"><input id="weeklyToggle" type="checkbox" aria-label="Включить еженедельный отчёт"><span class="track"></span></label></div>
+      </section>
+      <section class="panel">
+        <div class="panel-top"><div class="step">02</div><div class="grow"><h2>Задачи и результаты</h2><p>Промежуточные итоги, трудности и способы улучшения</p></div><span class="subtle" id="tasksCount">1 задача</span></div>
+        <div id="tasksContainer"></div>
+        <button class="btn" id="addTaskBtn" type="button">＋ Добавить задачу</button>
+      </section>
+      <section class="panel">
+        <div class="panel-top"><div class="step">03</div><div><h2>Оценка рабочего дня</h2><p>Эффективность и остаток энергии по шкале 1–10</p></div></div>
+        <div class="mood-item">
+          <div class="scale-head"><strong>Эффективность дня</strong><span class="scale-value" id="efficiencyValue">— / 10</span></div>
+          <div class="scale" id="efficiencyScale" role="group" aria-label="Оценка эффективности дня"></div>
+          <div class="scale-labels"><span>Низкая</span><span>Максимальная</span></div>
+          <div class="field"><label for="efficiencyComment">Почему такая оценка? <span class="hint">необязательно</span></label><textarea class="textarea short" id="efficiencyComment" data-model="efficiencyComment" placeholder="Что повлияло на результат, где потерялось время?"></textarea></div>
+        </div>
+        <div class="mood-item">
+          <div class="scale-head"><strong>Энергия на конец дня</strong><span class="scale-value" id="energyValue">— / 10</span></div>
+          <div class="scale" id="energyScale" role="group" aria-label="Оценка энергии на конец дня"></div>
+          <div class="scale-labels"><span>Сил нет</span><span>Полон энергии</span></div>
+          <div class="field"><label for="energyComment">Что повлияло на энергию? <span class="hint">необязательно</span></label><textarea class="textarea short" id="energyComment" data-model="energyComment" placeholder="Например, сложные переключения между проектами, понятные результаты..."></textarea></div>
+        </div>
+      </section>
+      <section class="panel hidden" id="weeklyPanel">
+        <div class="panel-top"><div class="step">04</div><div><h2>Итоги недели</h2><p>Пятничное дополнение к ежедневному отчёту</p></div></div>
+        <div class="field-grid">
+          <div class="field full"><label for="weeklyInsights">Личные инсайты и выводы</label><textarea id="weeklyInsights" data-model="weeklyInsights" class="textarea long" placeholder="Что я осознал на собственном опыте? Что понял глубже? Что нового узнал в процессе работы?"></textarea></div>
+          <div class="field full"><label for="weeklyImprovements">Что можно улучшить</label><textarea id="weeklyImprovements" data-model="weeklyImprovements" class="textarea long" placeholder="Проблема → решение → ожидаемый эффект. Как уменьшить затраты и время, увеличить результат? Что автоматизировать, изучить или изменить?"></textarea></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-top"><div class="step" id="planStep">04</div><div><h2>План на следующий день</h2><p>Дополнительное поле для фокусировки на будущем</p></div></div>
+        <div class="field"><label for="nextPlan">Ключевые приоритеты <span class="hint">необязательно</span></label><textarea id="nextPlan" data-model="nextPlan" class="textarea" placeholder="1. Довести до готовности...&#10;2. Проверить...&#10;3. Согласовать..."></textarea></div>
+      </section>
+    </div>
+    <aside class="preview-wrap" aria-label="Предпросмотр отчёта">
+      <div class="preview-card">
+        <div class="preview-header"><strong>Предпросмотр отчёта</strong><div class="status-pill" id="readyStatus"><span class="dot"></span><span id="readyLabel">Черновик</span></div></div>
+        <div class="preview-content"><article class="report-sheet" id="reportPreview"></article></div>
+        <div class="copy-actions">
+          <div class="field"><label for="copyMode">Формат для вставки</label><select id="copyMode" class="select"><option value="html">Форматированный текст — редактор Битрикс24</option><option value="bbcode">BB-коды — лента Битрикс24</option><option value="markdown">Markdown — чат Битрикс24</option><option value="plain">Обычный текст — универсальный</option></select></div>
+          <button class="btn btn-primary" id="copyBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span id="copyBtnText">Скопировать отчёт</span></button>
+          <p class="mode-help" id="modeHelp">Сохранит заголовки, жирное выделение и абзацы при вставке в совместимый визуальный редактор.</p>
+        </div>
+      </div>
+      <p class="tips"><strong>Как отправить:</strong> заполните поля, нажмите «Скопировать отчёт», откройте нужное сообщение в Битрикс24 и вставьте через Ctrl + V. Если форматирование не перенеслось, используйте режим BB-кодов (в редакторе ленты с соответствующим режимом) или Markdown для чата.</p>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  'use strict';
+  const STORAGE_KEY='origate-work-report-drafts-v1';
+  const $=id=>document.getElementById(id);
+  const statusOptions=['В работе','Завершено','На проверке','Ожидание','Заблокировано'];
+  const kindOptions=['Промежуточный','Конечный'];
+  const complexityOptions=['Не оценена','Низкая','Средняя','Высокая'];
+  const modeTips={html:'Сохранит заголовки, жирное выделение и абзацы при вставке в совместимый визуальный редактор.',bbcode:'Скопирует разметку [B]…[/B]. Для обработки используйте редактор ленты в режиме BB-кодов.',markdown:'Скопирует разметку **жирного текста** и списки — удобно для чата Битрикс24.',plain:'Скопирует текст без разметки. Подходит для любого поля ввода.'};
+  function localToday(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+  function isFriday(day){const d=new Date(day+'T12:00:00');return !isNaN(d)&&d.getDay()===5}
+  function emptyTask(){return {title:'',status:'В работе',kind:'Промежуточный',result:'',complexity:'Не оценена',difficulty:'',improvement:''}}
+  function emptyReport(date){return {date,title:'',weekly:isFriday(date),tasks:[emptyTask()],efficiency:0,energy:0,efficiencyComment:'',energyComment:'',weeklyInsights:'',weeklyImprovements:'',nextPlan:''}}
+  function clampRating(n){n=Number(n);return Number.isInteger(n)&&n>=1&&n<=10?n:0}
+  function normalizeTask(raw){const t={...emptyTask(),...(raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{})};for(const k of ['title','result','difficulty','improvement'])t[k]=String(t[k]??'').slice(0,50000);for(const [k,arr] of [['status',statusOptions],['kind',kindOptions],['complexity',complexityOptions]])if(!arr.includes(t[k]))t[k]=arr[0];return t}
+  function normalizeReport(raw,date){const base=emptyReport(date);if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;const r={...base};for(const k of ['title','efficiencyComment','energyComment','weeklyInsights','weeklyImprovements','nextPlan'])r[k]=String(raw[k]??'').slice(0,50000);r.tasks=Array.isArray(raw.tasks)?raw.tasks.slice(0,100).map(normalizeTask):base.tasks;if(!r.tasks.length)r.tasks=[emptyTask()];r.weekly=typeof raw.weekly==='boolean'?raw.weekly:base.weekly;r.efficiency=clampRating(raw.efficiency);r.energy=clampRating(raw.energy);return r}
+  function validDate(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+'T12:00:00').getTime())}
+  let drafts={};let currentDate=localToday();let report;
+  let saveOk=true;
+  try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');if(parsed&&typeof parsed==='object'&&parsed.drafts&&typeof parsed.drafts==='object'&&!Array.isArray(parsed.drafts)){for(const [d,r] of Object.entries(parsed.drafts))if(validDate(d))drafts[d]=normalizeReport(r,d)}}catch(e){saveOk=false}
+  report=normalizeReport(drafts[currentDate],currentDate);
+  const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const nlHtml=s=>escapeHtml(s).replace(/\r?\n/g,'<br>');
+  const plain=s=>String(s??'').trim();
+  const show=s=>plain(s)||'—';
+  const fmtDate=s=>{if(!validDate(s))return s;return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date(s+'T12:00:00'))};
+  const options=(items,selected)=>items.map(v=>`<option value="${escapeHtml(v)}" ${v===selected?'selected':''}>${escapeHtml(v)}</option>`).join('');
+  let toastTimer;
+  function toast(message,error=false){const el=$('toast');el.textContent=message;el.classList.toggle('error',error);el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400)}
+  function persist(){drafts[currentDate]=JSON.parse(JSON.stringify(report));try{localStorage.setItem(STORAGE_KEY,JSON.stringify({version:1,drafts}));saveOk=true;$('saveState').textContent='Сохранено локально'}catch(e){saveOk=false;$('saveState').textContent='Не удалось сохранить';}}
+  function taskTemplate(t,i){return `<div class="task-card" data-index="${i}">
+   <div class="task-head"><span class="task-number">ЗАДАЧА ${String(i+1).padStart(2,'0')}</span><strong>${t.status==='Завершено'?'Результат готов':t.status==='Заблокировано'?'Есть блокировка':'Рабочий процесс'}</strong><button type="button" class="btn-icon delete-task" aria-label="Удалить задачу ${i+1}" title="Удалить задачу">✕</button></div>
+   <div class="field-grid">
+    <div class="field full"><label>Название задачи</label><input class="input auto-width task-field" data-field="title" placeholder="Например, Настройка синхронизации с API" value="${escapeHtml(t.title)}"></div>
+    <div class="field"><label>Статус</label><select class="select task-field" data-field="status">${options(statusOptions,t.status)}</select></div>
+    <div class="field"><label>Тип результата</label><select class="select task-field" data-field="kind">${options(kindOptions,t.kind)}</select></div>
+    <div class="field full"><label>Достигнутый результат</label><textarea class="textarea task-field" data-field="result" placeholder="Что именно сделано и какой промежуточный или конечный результат получен?">${escapeHtml(t.result)}</textarea></div>
+   </div>
+   <hr class="task-divider"><div class="field-grid">
+    <div class="field"><label>Уровень сложности</label><select class="select task-field" data-field="complexity">${options(complexityOptions,t.complexity)}</select></div>
+    <div class="field full"><label>В чём заключалась сложность?</label><textarea class="textarea short task-field" data-field="difficulty" placeholder="Что мешало, требовало исследований или сложных решений?">${escapeHtml(t.difficulty)}</textarea></div>
+    <div class="field full"><label>Что позволило бы сделать быстрее и качественнее?</label><textarea class="textarea short task-field" data-field="improvement" placeholder="Какие инструменты, знания или действия сократили бы время и улучшили результат? Как можно было сделать больше?">${escapeHtml(t.improvement)}</textarea></div>
+   </div>
+  </div>`}
+  function resizeTextInput(el){const style=getComputedStyle(el),canvas=resizeTextInput.canvas||(resizeTextInput.canvas=document.createElement('canvas')),ctx=canvas.getContext('2d');ctx.font=style.font;const text=el.value||el.placeholder||'';const padding=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+parseFloat(style.borderLeftWidth)+parseFloat(style.borderRightWidth);const minWidth=140;const maxWidth=el.parentElement.clientWidth||Infinity;el.style.width=Math.min(maxWidth,Math.max(minWidth,Math.ceil(ctx.measureText(text).width+padding)))+'px'}
+  function resizeTextInputs(scope=document){scope.querySelectorAll('.input.auto-width').forEach(resizeTextInput)}
+  function resizeTextarea(el){el.style.height='auto';el.style.height=el.scrollHeight+'px'}
+  function resizeTextareas(scope=document){scope.querySelectorAll('textarea.textarea').forEach(resizeTextarea)}
+  function renderTasks(){const cont=$('tasksContainer');cont.innerHTML=report.tasks.map(taskTemplate).join('');resizeTextInputs(cont);resizeTextareas(cont);$('tasksCount').textContent=report.tasks.length+' '+(report.tasks.length%10===1&&report.tasks.length%100!==11?'задача':report.tasks.length%10>=2&&report.tasks.length%10<=4&&(report.tasks.length%100<12||report.tasks.length%100>14)?'задачи':'задач')}
+  function renderScales(){for(const key of ['efficiency','energy']){const cont=$(key+'Scale');cont.innerHTML=Array.from({length:10},(_,i)=>`<button type="button" data-score="${i+1}" class="${report[key]===i+1?'active':''}" aria-label="${i+1} из 10" aria-pressed="${report[key]===i+1}">${i+1}</button>`).join('');$(key+'Value').textContent=(report[key]||'—')+' / 10'}}
+  function renderEditor(){ $('reportDate').value=currentDate;for(const el of document.querySelectorAll('[data-model]'))el.value=report[el.dataset.model]||'';resizeTextInputs();resizeTextareas();$('weeklyToggle').checked=report.weekly;$('weeklyPanel').classList.toggle('hidden',!report.weekly);$('planStep').textContent=report.weekly?'05':'04';renderTasks();renderScales();renderPreview();requestAnimationFrame(()=>resizeTextareas())}
+  function syncForm(){for(const el of document.querySelectorAll('[data-model]'))report[el.dataset.model]=el.value;report.weekly=$('weeklyToggle').checked;for(const card of $('tasksContainer').querySelectorAll('.task-card')){const i=Number(card.dataset.index);if(!report.tasks[i])continue;for(const f of card.querySelectorAll('.task-field'))report.tasks[i][f.dataset.field]=f.value}persist();renderPreview()}
+  function htmlReport(){const hasTasks=report.tasks.some(t=>['title','result','difficulty','improvement'].some(k=>plain(t[k])));const title=report.weekly?'Ежедневный и еженедельный отчёт':'Ежедневный отчёт';const date=fmtDate(currentDate);let out=`<h1>${escapeHtml(title)}</h1><div class="report-meta">${escapeHtml(date)}${plain(report.title)?' · '+escapeHtml(report.title):''}</div>`;
+   out+=`<h2>1. Результаты по задачам</h2>`;
+   if(!hasTasks)out+='<p class="empty">Здесь появятся выполненные задачи и результаты.</p>';
+   else report.tasks.forEach((t,i)=>{if(!plain(t.title)&&!plain(t.result)&&!plain(t.difficulty)&&!plain(t.improvement))return;out+=`<div class="task-preview"><strong>${i+1}. ${nlHtml(show(t.title))}</strong> <span class="report-status">${escapeHtml(t.status)}</span><p><b>Результат (${t.kind.toLowerCase()}):</b> ${nlHtml(show(t.result))}</p></div>`});
+   out+=`<h2>2. Выводы по задачам</h2>`;
+   if(!hasTasks)out+='<p class="empty">Здесь появятся выводы о сложности задач и улучшениях.</p>';
+   else report.tasks.forEach((t,i)=>{if(!plain(t.title)&&!plain(t.result)&&!plain(t.difficulty)&&!plain(t.improvement))return;out+=`<div class="task-preview"><strong>${i+1}. ${nlHtml(show(t.title))}</strong><p><b>Сложность:</b> ${escapeHtml(t.complexity)}${plain(t.difficulty)?' — '+nlHtml(t.difficulty):''}</p><p><b>Как сделать быстрее, качественнее и больше:</b> ${nlHtml(show(t.improvement))}</p></div>`});
+   out+=`<h2>3. Эффективность рабочего дня</h2><p><b>${report.efficiency||'—'} / 10</b>${plain(report.efficiencyComment)?' — '+nlHtml(report.efficiencyComment):''}</p>`;
+   out+=`<h2>4. Уровень энергии на конец дня</h2><p><b>${report.energy||'—'} / 10</b>${plain(report.energyComment)?' — '+nlHtml(report.energyComment):''}</p>`;
+   if(report.weekly){out+=`<h2>5. Инсайты и выводы за неделю</h2><p>${nlHtml(show(report.weeklyInsights))}</p>`;out+=`<h2>6. Что можно улучшить</h2><p>${nlHtml(show(report.weeklyImprovements))}</p>`}
+   if(plain(report.nextPlan))out+=`<div class="report-bottom"><h2>План на следующий рабочий день</h2><p>${nlHtml(report.nextPlan)}</p></div>`;
+   return out;
+  }
+  function renderPreview(){ $('reportPreview').innerHTML=htmlReport();const hasTask=report.tasks.some(t=>plain(t.title)&&plain(t.result));const complete=hasTask&&report.efficiency>0&&report.energy>0&&(!report.weekly||(plain(report.weeklyInsights)&&plain(report.weeklyImprovements)));$('readyStatus').classList.toggle('ready',Boolean(complete));$('readyLabel').textContent=complete?'Можно отправлять':'Черновик';$('weeklyPanel').classList.toggle('hidden',!report.weekly);$('planStep').textContent=report.weekly?'05':'04'}
+  function cleanLines(s){return plain(s).replace(/\r\n/g,'\n')||'—'}
+  function filledTasks(){return report.tasks.map((t,i)=>({...t,n:i+1})).filter(t=>['title','result','difficulty','improvement'].some(k=>plain(t[k])))}
+  function plaintextReport(){const lines=[`${report.weekly?'ЕЖЕДНЕВНЫЙ И ЕЖЕНЕДЕЛЬНЫЙ ОТЧЁТ':'ЕЖЕДНЕВНЫЙ ОТЧЁТ'} — ${fmtDate(currentDate)}${plain(report.title)?' | '+plain(report.title):''}`,'','1. РЕЗУЛЬТАТЫ ПО ЗАДАЧАМ'];const tasks=filledTasks();if(!tasks.length)lines.push('—');for(const t of tasks)lines.push('',`${t.n}. ${show(t.title)} [${t.status}]`,`Результат (${t.kind.toLowerCase()}): ${cleanLines(t.result)}`);
+    lines.push('','2. ВЫВОДЫ ПО ЗАДАЧАМ');if(!tasks.length)lines.push('—');for(const t of tasks)lines.push('',`${t.n}. ${show(t.title)}`,`Сложность: ${t.complexity}${plain(t.difficulty)?' — '+plain(t.difficulty):''}`,`Как сделать быстрее, качественнее и больше: ${cleanLines(t.improvement)}`);
+    lines.push('','3. ЭФФЕКТИВНОСТЬ РАБОЧЕГО ДНЯ',`${report.efficiency||'—'} / 10${plain(report.efficiencyComment)?' — '+plain(report.efficiencyComment):''}`,'','4. УРОВЕНЬ ЭНЕРГИИ НА КОНЕЦ ДНЯ',`${report.energy||'—'} / 10${plain(report.energyComment)?' — '+plain(report.energyComment):''}`);
+    if(report.weekly)lines.push('','5. ИНСАЙТЫ И ВЫВОДЫ ЗА НЕДЕЛЮ',cleanLines(report.weeklyInsights),'','6. ЧТО МОЖНО УЛУЧШИТЬ',cleanLines(report.weeklyImprovements));
+    if(plain(report.nextPlan))lines.push('','ПЛАН НА СЛЕДУЮЩИЙ РАБОЧИЙ ДЕНЬ',plain(report.nextPlan));return lines.join('\n')}
+  function bbReport(){const lines=[`[B]${report.weekly?'Ежедневный и еженедельный отчёт':'Ежедневный отчёт'} — ${fmtDate(currentDate)}[/B]${plain(report.title)?' / '+plain(report.title):''}`,'','[B]1. Результаты по задачам[/B]'];const tasks=filledTasks();if(!tasks.length)lines.push('—');for(const t of tasks)lines.push('',`[B]${t.n}. ${show(t.title)}[/B] (${t.status})`,`[B]Результат (${t.kind.toLowerCase()}):[/B] ${cleanLines(t.result)}`);
+    lines.push('','[B]2. Выводы по задачам[/B]');if(!tasks.length)lines.push('—');for(const t of tasks)lines.push('',`[B]${t.n}. ${show(t.title)}[/B]`,`[B]Сложность:[/B] ${t.complexity}${plain(t.difficulty)?' — '+plain(t.difficulty):''}`,`[B]Как сделать быстрее, качественнее и больше:[/B] ${cleanLines(t.improvement)}`);
+    lines.push('','[B]3. Эффективность рабочего дня[/B]',`[B]${report.efficiency||'—'} / 10[/B]${plain(report.efficiencyComment)?' — '+plain(report.efficiencyComment):''}`,'','[B]4. Уровень энергии на конец дня[/B]',`[B]${report.energy||'—'} / 10[/B]${plain(report.energyComment)?' — '+plain(report.energyComment):''}`);
+    if(report.weekly)lines.push('','[B]5. Инсайты и выводы за неделю[/B]',cleanLines(report.weeklyInsights),'','[B]6. Что можно улучшить[/B]',cleanLines(report.weeklyImprovements));
+    if(plain(report.nextPlan))lines.push('','[B]План на следующий рабочий день[/B]',plain(report.nextPlan));return lines.join('\n')}
+  function mdReport(){const lines=[`**${report.weekly?'Ежедневный и еженедельный отчёт':'Ежедневный отчёт'} — ${fmtDate(currentDate)}**${plain(report.title)?' / '+plain(report.title):''}`,'','**1. Результаты по задачам**'];const tasks=filledTasks();if(!tasks.length)lines.push('—');for(const t of tasks)lines.push('',`**${t.n}. ${show(t.title)}** (${t.status})`,`**Результат (${t.kind.toLowerCase()}):** ${cleanLines(t.result)}`);
+    lines.push('','**2. Выводы по задачам**');if(!tasks.length)lines.push('—');for(const t of tasks)lines.push('',`**${t.n}. ${show(t.title)}**`,`**Сложность:** ${t.complexity}${plain(t.difficulty)?' — '+plain(t.difficulty):''}`,`**Как сделать быстрее, качественнее и больше:** ${cleanLines(t.improvement)}`);
+    lines.push('','**3. Эффективность рабочего дня**',`**${report.efficiency||'—'} / 10**${plain(report.efficiencyComment)?' — '+plain(report.efficiencyComment):''}`,'','**4. Уровень энергии на конец дня**',`**${report.energy||'—'} / 10**${plain(report.energyComment)?' — '+plain(report.energyComment):''}`);
+    if(report.weekly)lines.push('','**5. Инсайты и выводы за неделю**',cleanLines(report.weeklyInsights),'','**6. Что можно улучшить**',cleanLines(report.weeklyImprovements));
+    if(plain(report.nextPlan))lines.push('','**План на следующий рабочий день**',plain(report.nextPlan));return lines.join('\n')}
+  function richHTML(){let html=htmlReport();html=html.replace(/class="report-meta"/g,'style="color:#555;font-size:12px"').replace(/class="task-preview"/g,'style="margin:8px 0 13px 0"').replace(/class="report-status"/g,'style="color:#555"').replace(/class="report-bottom"/g,'').replace(/class="empty"/g,'');return '<html><body><div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#222">'+html+'</div></body></html>'}
+  function legacyRichCopy(html){const temp=document.createElement('div');temp.setAttribute('contenteditable','true');temp.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0;';temp.innerHTML=html;document.body.appendChild(temp);const sel=window.getSelection(),range=document.createRange();const previous=sel.rangeCount?sel.getRangeAt(0).cloneRange():null;range.selectNodeContents(temp);sel.removeAllRanges();sel.addRange(range);let worked=false;try{worked=document.execCommand('copy')}catch(e){}sel.removeAllRanges();if(previous)sel.addRange(previous);temp.remove();return worked}
+  async function copyReport(){syncForm();const mode=$('copyMode').value;const content=mode==='bbcode'?bbReport():mode==='markdown'?mdReport():plaintextReport();try{if(mode==='html'){
+       if(navigator.clipboard&&typeof navigator.clipboard.write==='function'&&typeof ClipboardItem==='function'){
+         const item=new ClipboardItem({'text/html':new Blob([richHTML()],{type:'text/html'}),'text/plain':new Blob([content],{type:'text/plain'})});await navigator.clipboard.write([item]);toast('Отчёт скопирован с форматированием. Вставьте в Битрикс24 через Ctrl + V.');return;
+       }
+       if(legacyRichCopy(richHTML())){toast('Отчёт скопирован с форматированием. Вставьте в Битрикс24.');return}
+       throw new Error('Браузер не поддерживает копирование форматированного текста');
+     }
+     if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(content)}else{const temp=document.createElement('textarea');temp.value=content;temp.style.cssText='position:fixed;left:-9999px;';document.body.appendChild(temp);temp.select();if(!document.execCommand('copy'))throw new Error('Буфер обмена недоступен');temp.remove()}
+     toast('Отчёт скопирован. Вставьте его в Битрикс24 через Ctrl + V.');
+   }catch(e){if(mode==='html'){try{if(legacyRichCopy(richHTML())){toast('Отчёт скопирован с форматированием.');return}}catch(e){}}
+     toast('Не удалось скопировать автоматически. Проверьте разрешения браузера или выберите обычный текст.',true);
+   }}
+  $('tasksContainer').addEventListener('input',e=>{if(e.target.matches('.input.auto-width'))resizeTextInput(e.target);if(e.target.matches('textarea.textarea'))resizeTextarea(e.target);syncForm()});
+  $('tasksContainer').addEventListener('change',e=>{if(e.target.matches('[data-field="status"]')){syncForm();renderTasks()}else syncForm()});
+  $('tasksContainer').addEventListener('click',e=>{const btn=e.target.closest('.delete-task');if(!btn)return;syncForm();const i=Number(btn.closest('.task-card').dataset.index);if(report.tasks.length===1){report.tasks=[emptyTask()]}else report.tasks.splice(i,1);persist();renderTasks();renderPreview()});
+  $('addTaskBtn').addEventListener('click',()=>{syncForm();report.tasks.push(emptyTask());persist();renderTasks();renderPreview();const inp=$('tasksContainer').lastElementChild.querySelector('[data-field="title"]');inp?.focus();inp?.scrollIntoView({block:'center',behavior:'smooth'})});
+  for(const el of document.querySelectorAll('[data-model]')){el.addEventListener('input',e=>{if(e.target.matches('.input.auto-width'))resizeTextInput(e.target);if(e.target.matches('textarea.textarea'))resizeTextarea(e.target);syncForm()});el.addEventListener('change',syncForm)}
+  $('weeklyToggle').addEventListener('change',()=>{syncForm();requestAnimationFrame(()=>resizeTextareas($('weeklyPanel'))) });
+  $('reportDate').addEventListener('change',e=>{const next=e.target.value;if(!validDate(next)){e.target.value=currentDate;return}syncForm();currentDate=next;report=normalizeReport(drafts[next],next);renderEditor()});
+  for(const key of ['efficiency','energy'])$(key+'Scale').addEventListener('click',e=>{const b=e.target.closest('button[data-score]');if(!b)return;report[key]=Number(b.dataset.score);persist();renderScales();renderPreview()});
+  $('copyMode').addEventListener('change',e=>{$('modeHelp').textContent=modeTips[e.target.value]});
+  $('copyBtn').addEventListener('click',copyReport);
+  $('resetBtn').addEventListener('click',()=>{if(!confirm('Очистить отчёт за '+fmtDate(currentDate)+'? Это действие заменит сохранённый черновик за эту дату.'))return;report=emptyReport(currentDate);persist();renderEditor();toast('Черновик за выбранную дату очищен.')});
+  $('backupBtn').addEventListener('click',()=>{syncForm();const data=JSON.stringify({version:1,exportedAt:new Date().toISOString(),drafts},null,2);const blob=new Blob([data],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='origate-reports-backup-'+localToday()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Архив черновиков сохранён в файл.')});
+  $('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+  $('restoreFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=='object'||!data.drafts||typeof data.drafts!=='object'||Array.isArray(data.drafts))throw Error('Некорректный файл');const entries=Object.entries(data.drafts).filter(([d])=>validDate(d));if(!entries.length)throw Error('В архиве нет отчётов');if(!confirm('Восстановить '+entries.length+' отчётов? Совпадающие даты будут перезаписаны.'))return;for(const [d,r] of entries)drafts[d]=normalizeReport(r,d);report=normalizeReport(drafts[currentDate],currentDate);persist();renderEditor();toast('Архив восстановлен: '+entries.length+' отчётов.')}catch(err){toast('Не удалось восстановить архив: '+err.message,true)}finally{e.target.value=''}});
+  renderEditor();persist();
+  if(!saveOk)toast('Локальное сохранение недоступно. Рекомендуется экспортировать архив.',true);
+})();
+</script>
+</body>
+</html>
