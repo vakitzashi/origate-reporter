@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,7 @@
   <title>Origate — Конструктор рабочих отчётов</title>
   <style>
     :root{--bg:#0c0d10;--panel:#15171b;--panel2:#1a1c21;--field:#101216;--stroke:#2a2d35;--muted:#90959f;--text:#f0f0ef;--accent:#3349a7;--accent-dark:#233373;--red:#ff7474;--green:#79d6ad;--white:#fff;--shadow:0 20px 70px rgba(0,0,0,.27)}
+    [data-theme="light"]{--bg:#e7eaf0;--panel:#f3f5f9;--panel2:#e9edf4;--field:#fafbfe;--stroke:#c5ccda;--muted:#5d687a;--text:#172033;--accent:#3349a7;--accent-dark:#233373;--red:#bd4653;--green:#237355;--white:#fff;--shadow:0 20px 70px rgba(37,48,69,.13)}
     *{box-sizing:border-box}
     body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
     button,input,textarea,select{font:inherit}
@@ -17,6 +18,11 @@
     .brand-name{font-size:17px;letter-spacing:-.5px;font-weight:750}
     .brand-name span{color:var(--muted);font-weight:450}
     .appbar-info{color:var(--muted);display:flex;align-items:center;gap:12px;font-size:12px}
+    .appbar-actions{display:flex;align-items:center;gap:14px}
+    .theme-toggle{min-width:43px;height:38px;border:1px solid var(--stroke);border-radius:10px;background:var(--panel);color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;font-size:17px;line-height:1;transition:background .15s,border-color .15s,transform .15s}
+    .theme-toggle:hover{background:var(--panel2);border-color:var(--accent)}
+    .theme-toggle:active{transform:translateY(1px)}
+    .theme-toggle .theme-label{font-size:12px;font-weight:650}
     .dot{width:7px;height:7px;border-radius:100%;background:var(--green);display:inline-block}
     .container{max-width:1580px;padding:44px clamp(18px,4vw,60px) 56px;margin:auto}
     .intro{margin:0 0 29px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
@@ -115,15 +121,47 @@
     .toast.error{background:#392425;border-color:#734445;color:#ffe7e8}
     .hidden{display:none!important}
     :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    [data-theme="light"] .appbar{background:#e1e5ed}
+    [data-theme="light"] .brand-mark{color:#fff}
+    [data-theme="light"] .btn:hover{background:#e4e8f0;border-color:#aeb8ca}
+    [data-theme="light"] .btn-primary{color:#fff}
+    [data-theme="light"] .btn-primary:hover{background:#5265bd;border-color:#5265bd}
+    [data-theme="light"] .step{background:#e2e6ef;color:var(--accent)}
+    [data-theme="light"] .field label{color:#30394c}
+    [data-theme="light"] .field label .hint{color:#687488}
+    [data-theme="light"] .input,[data-theme="light"] .textarea,[data-theme="light"] .select{border-color:#b8c1d1}
+    [data-theme="light"] .input::placeholder,[data-theme="light"] .textarea::placeholder{color:#748095}
+    [data-theme="light"] input[type=date]{color-scheme:light}
+    [data-theme="light"] .toggle-row{background:#e8ecf3}
+    [data-theme="light"] .switch .track{background:#909bad}
+    [data-theme="light"] .switch input:checked+.track:before{background:#fff}
+    [data-theme="light"] .task-card{background:#eaedf3;border-color:#c3cad7}
+    [data-theme="light"] .task-number{background:#dce2ec;color:#344057}
+    [data-theme="light"] .task-head strong{color:#566174}
+    [data-theme="light"] .task-divider{border-color:#c8cfdb}
+    [data-theme="light"] .scale button{border-color:#b9c2d1;background:#e5e9f0;color:#526075}
+    [data-theme="light"] .scale button:hover{color:#172033}
+    [data-theme="light"] .scale button.active{color:#fff}
+    [data-theme="light"] .scale-labels{color:#667287}
+    [data-theme="light"] .preview-content{background:radial-gradient(circle at 90% 0%,rgba(51,73,167,.12),transparent 50%),#e3e7ee}
+    [data-theme="light"] .report-sheet{background:#fafbfe;color:#252d3c}
+    [data-theme="light"] .report-sheet h1,[data-theme="light"] .report-sheet h2{color:#151c2b}
+    [data-theme="light"] .report-sheet .report-meta{color:#586478;border-color:#d9dee7}
+    [data-theme="light"] .report-sheet .task-preview{border-color:#c8cfdb}
+    [data-theme="light"] .report-sheet .report-status{color:#3e4b60;background:#e5e9f1}
+    [data-theme="light"] .report-sheet .empty{color:#697487}
+    [data-theme="light"] .tips strong{color:#30394a}
+    [data-theme="light"] .toast{background:#eef6f1;border-color:#9bc5af;color:#194d36}
+    [data-theme="light"] .toast.error{background:#fbebed;border-color:#d89ca3;color:#872c37}
     @media(max-width:1050px){.grid-layout{grid-template-columns:minmax(0,1fr)}.preview-wrap{position:static}.preview-content{max-height:none;min-height:340px}.container{padding-top:31px}.appbar{height:66px}}
-    @media(max-width:640px){.appbar{padding:0 17px}.container{padding:26px 13px 35px}.intro{display:block;margin-bottom:23px}.intro-actions{margin-top:17px}.panel{padding:17px}.field-grid{grid-template-columns:minmax(0,1fr)}.field.full{grid-column:auto}.task-card{padding:14px}.task-head{gap:5px}.scale{gap:3px}.scale button{font-size:11px;height:34px}.preview-content{padding:13px}.report-sheet{padding:21px}.preview-header{padding:15px}}
+    @media(max-width:640px){.appbar{padding:0 17px}.appbar-actions{gap:8px}.appbar-info .dot{display:none}.theme-toggle{width:38px;padding:0}.theme-toggle .theme-label{display:none}.container{padding:26px 13px 35px}.intro{display:block;margin-bottom:23px}.intro-actions{margin-top:17px}.panel{padding:17px}.field-grid{grid-template-columns:minmax(0,1fr)}.field.full{grid-column:auto}.task-card{padding:14px}.task-head{gap:5px}.scale{gap:3px}.scale button{font-size:11px;height:34px}.preview-content{padding:13px}.report-sheet{padding:21px}.preview-header{padding:15px}}
     @media print{body{background:white;color:black}.appbar,.intro,.editor,.copy-actions,.preview-header,.tips{display:none!important}.container,.grid-layout{padding:0;display:block}.preview-card{border:0;box-shadow:none}.preview-content{padding:0;background:white;max-height:none;overflow:visible}.report-sheet{padding:0;min-height:0}}
   </style>
 </head>
 <body>
 <header class="appbar">
   <div class="brand"><div class="brand-mark" aria-hidden="true">/</div><div class="brand-name">origate<span> / reports</span></div></div>
-  <div class="appbar-info"><span class="dot"></span><span id="saveState">Сохранено локально</span></div>
+  <div class="appbar-actions"><div class="appbar-info"><span class="dot"></span><span id="saveState">Сохранено локально</span></div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Включить светлую тему" title="Включить светлую тему"><span id="themeIcon" aria-hidden="true">🌚</span><span class="theme-label" id="themeLabel">Тёмная</span></button></div>
 </header>
 <main class="container">
   <section class="intro">
@@ -196,6 +234,7 @@
 (function(){
   'use strict';
   const STORAGE_KEY='origate-work-report-drafts-v1';
+  const THEME_KEY='origate-work-report-theme-v1';
   const $=id=>document.getElementById(id);
   const statusOptions=['В работе','Завершено','На проверке','Ожидание','Заблокировано'];
   const kindOptions=['Промежуточный','Конечный'];
@@ -220,6 +259,7 @@
   const fmtDate=s=>{if(!validDate(s))return s;return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date(s+'T12:00:00'))};
   const options=(items,selected)=>items.map(v=>`<option value="${escapeHtml(v)}" ${v===selected?'selected':''}>${escapeHtml(v)}</option>`).join('');
   let toastTimer;
+  function applyTheme(theme){const next=theme==='light'?'light':'dark';document.documentElement.dataset.theme=next;const isLight=next==='light';$('themeIcon').textContent=isLight?'🌞':'🌚';$('themeLabel').textContent=isLight?'Светлая':'Тёмная';const label=isLight?'Включить тёмную тему':'Включить светлую тему';$('themeToggle').setAttribute('aria-label',label);$('themeToggle').title=label;try{localStorage.setItem(THEME_KEY,next)}catch(e){}}
   function toast(message,error=false){const el=$('toast');el.textContent=message;el.classList.toggle('error',error);el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400)}
   function persist(){drafts[currentDate]=JSON.parse(JSON.stringify(report));try{localStorage.setItem(STORAGE_KEY,JSON.stringify({version:1,drafts}));saveOk=true;$('saveState').textContent='Сохранено локально'}catch(e){saveOk=false;$('saveState').textContent='Не удалось сохранить';}}
   function taskTemplate(t,i){return `<div class="task-card" data-index="${i}">
@@ -298,12 +338,13 @@
   $('reportDate').addEventListener('change',e=>{const next=e.target.value;if(!validDate(next)){e.target.value=currentDate;return}syncForm();currentDate=next;report=normalizeReport(drafts[next],next);renderEditor()});
   for(const key of ['efficiency','energy'])$(key+'Scale').addEventListener('click',e=>{const b=e.target.closest('button[data-score]');if(!b)return;report[key]=Number(b.dataset.score);persist();renderScales();renderPreview()});
   $('copyMode').addEventListener('change',e=>{$('modeHelp').textContent=modeTips[e.target.value]});
+  $('themeToggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));
   $('copyBtn').addEventListener('click',copyReport);
   $('resetBtn').addEventListener('click',()=>{if(!confirm('Очистить отчёт за '+fmtDate(currentDate)+'? Это действие заменит сохранённый черновик за эту дату.'))return;report=emptyReport(currentDate);persist();renderEditor();toast('Черновик за выбранную дату очищен.')});
   $('backupBtn').addEventListener('click',()=>{syncForm();const data=JSON.stringify({version:1,exportedAt:new Date().toISOString(),drafts},null,2);const blob=new Blob([data],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='origate-reports-backup-'+localToday()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Архив черновиков сохранён в файл.')});
   $('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
   $('restoreFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=='object'||!data.drafts||typeof data.drafts!=='object'||Array.isArray(data.drafts))throw Error('Некорректный файл');const entries=Object.entries(data.drafts).filter(([d])=>validDate(d));if(!entries.length)throw Error('В архиве нет отчётов');if(!confirm('Восстановить '+entries.length+' отчётов? Совпадающие даты будут перезаписаны.'))return;for(const [d,r] of entries)drafts[d]=normalizeReport(r,d);report=normalizeReport(drafts[currentDate],currentDate);persist();renderEditor();toast('Архив восстановлен: '+entries.length+' отчётов.')}catch(err){toast('Не удалось восстановить архив: '+err.message,true)}finally{e.target.value=''}});
-  renderEditor();persist();
+  let initialTheme='dark';try{const savedTheme=localStorage.getItem(THEME_KEY);initialTheme=savedTheme==='light'||savedTheme==='dark'?savedTheme:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}applyTheme(initialTheme);renderEditor();persist();
   if(!saveOk)toast('Локальное сохранение недоступно. Рекомендуется экспортировать архив.',true);
 })();
 </script>
